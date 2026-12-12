@@ -1,0 +1,1900 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixelForge Studio 0.9 — Estúdio Pixel Art 2D</title>
+<style>
+:root{
+  --bg:#0d1017;
+  --bg2:#131722;
+  --panel:#171c29;
+  --panel2:#202738;
+  --panel3:#293247;
+  --text:#f0f2f8;
+  --muted:#8d96b0;
+  --line:#2b3348;
+  --line2:#3a4561;
+  --accent:#7c5dfa;
+  --accent2:#9b82ff;
+  --accentGlow:rgba(124,93,250,.24);
+  --ok:#10b981;
+  --checkerA:#e5e8f0;
+  --checkerB:#ccd2e0;
+  --shadow:0 14px 34px rgba(0,0,0,.38);
+}
+.light{
+  --bg:#eef1f6;
+  --bg2:#f6f8fb;
+  --panel:#ffffff;
+  --panel2:#f2f5fa;
+  --panel3:#e6ebf3;
+  --text:#1c2030;
+  --muted:#636b82;
+  --line:#d8dee9;
+  --line2:#c1c9d8;
+  --accentGlow:rgba(124,93,250,.15);
+  --checkerA:#f5f7fb;
+  --checkerB:#dde3ef;
+  --shadow:0 10px 26px rgba(20,26,46,.07);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:13.5px/1.45 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  flex-direction:column;
+  overflow-x:hidden;
+}
+button,input,select{font:inherit}
+button{
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:7px 11px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:500;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:background .14s ease,border-color .14s ease,transform .08s ease,box-shadow .14s ease;
+  user-select:none;
+}
+button:hover:not(:disabled){border-color:var(--line2);background:var(--panel3)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.48;cursor:not-allowed}
+button.primary,button.active{
+  background:linear-gradient(180deg,#886bff 0%,#6d4ef2 100%);
+  border-color:#9880ff;
+  color:#fff;
+  box-shadow:0 2px 10px var(--accentGlow);
+}
+button.primary:hover:not(:disabled),button.active:hover:not(:disabled){
+  background:linear-gradient(180deg,#9378ff 0%,#7859fa 100%);
+  border-color:#aa96ff;
+}
+input,select{
+  background:var(--bg2);
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:7px 10px;
+  border-radius:8px;
+  min-width:0;
+  transition:border-color .14s ease,box-shadow .14s ease;
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accentGlow);
+}
+input[type="checkbox"]{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+input[type="color"]{padding:2px;height:34px;cursor:pointer}
+
+/* Modo foco: esconde barra lateral */
+body.focus-mode aside{display:none}
+body.focus-mode .app{grid-template-columns:minmax(0,1fr)}
+
+/* Barra superior estilo estúdio desktop */
+.top{
+  height:54px;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 16px;
+  position:sticky;
+  top:0;
+  z-index:20;
+  gap:12px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+}
+.logo{
+  width:30px;height:30px;
+  background:linear-gradient(135deg,#7c5dfa 0%,#4f35c2 100%);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:8px;
+  display:grid;place-items:center;
+  box-shadow:0 4px 12px var(--accentGlow);
+}
+.verChip{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;
+  color:var(--muted);
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:2px 6px;
+  border-radius:5px;
+}
+.topright,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{
+  font-size:11.5px;
+  font-weight:600;
+  background:rgba(16,185,129,.14);
+  color:#6ee7b7;
+  border:1px solid rgba(16,185,129,.32);
+  padding:4px 10px;
+  border-radius:999px;
+}
+.light .badge{background:#dcfce7;color:#15803d;border-color:#86efac}
+
+/* Layout principal */
+.app{
+  display:grid;
+  grid-template-columns:196px minmax(0,1fr);
+  flex:1;
+  min-height:calc(100vh - 82px);
+}
+aside{
+  background:var(--panel);
+  border-right:1px solid var(--line);
+  padding:12px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.navtitle{
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  color:var(--muted);
+  padding:10px 10px 6px;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  width:100%;
+  text-align:left;
+  background:transparent;
+  border:1px solid transparent;
+  padding:9px 11px;
+  border-radius:9px;
+  color:var(--muted);
+  font-weight:500;
+}
+.nav:hover:not(.active){background:var(--panel2);color:var(--text);border-color:transparent}
+.nav.active{
+  background:rgba(124,93,250,.15);
+  border-color:rgba(124,93,250,.4);
+  color:var(--text);
+  box-shadow:none;
+}
+.navIcon{width:16px;height:16px;opacity:.85;flex:0 0 auto}
+.nav.active .navIcon{color:var(--accent2);opacity:1}
+
+.sidebarFooter{
+  margin-top:auto;
+  padding:10px;
+  border-top:1px solid var(--line);
+  font-size:11px;
+  color:var(--muted);
+}
+.kbd{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:10.5px;
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-bottom-width:2px;
+  padding:1px 5px;
+  border-radius:4px;
+  color:var(--text);
+}
+
+main{
+  padding:20px 24px;
+  max-width:1480px;
+  width:100%;
+  margin:0 auto;
+}
+.page{display:block;animation:pageIn .16s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.hidden{display:none!important}
+
+.head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--line);
+}
+.head h1{font-size:20px;font-weight:700;margin:0 0 2px;letter-spacing:-.015em}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 16px;
+  margin-bottom:14px;
+  box-shadow:0 4px 18px rgba(0,0,0,.14);
+}
+.card h2{font-size:15px;margin:0 0 8px}
+.card h3{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+
+/* Cards de ação rápida na Home */
+.quickGrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(195px,1fr));
+  gap:10px;
+}
+.quickTile{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:13px;
+  text-align:left;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+}
+.quickTile:hover{border-color:var(--accent);background:var(--panel3)}
+.quickTile strong{font-size:13.5px;color:var(--text)}
+.quickTile span{font-size:12px;color:var(--muted);font-weight:400}
+
+/* Painel de ideias e dicas rápidas 2D */
+.ideasBoard{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:10px;
+}
+.ideaCard{
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 12px;
+}
+.ideaCard strong{display:block;font-size:13px;color:var(--text);margin-bottom:3px}
+.ideaCard p{margin:0;font-size:12px;color:var(--muted)}
+
+/* Prévia de tile repetido (2x2) */
+.tileRepeatGrid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:2px;
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:6px;
+  max-width:148px;
+}
+.tileRepeatGrid img{
+  width:100%;
+  aspect-ratio:1;
+  background:#fff;
+  image-rendering:pixelated;
+  display:block;
+}
+
+/* Área de pintura profissional com fundo quadriculado */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:14px;align-items:start}
+.toolbarStrip{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center;
+  padding:8px;
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.canvasWrap{
+  position:relative;
+  background-color:var(--checkerA);
+  background-image:
+    linear-gradient(45deg,var(--checkerB) 25%,transparent 25%),
+    linear-gradient(-45deg,var(--checkerB) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,var(--checkerB) 75%),
+    linear-gradient(-45deg,transparent 75%,var(--checkerB) 75%);
+  background-size:20px 20px;
+  background-position:0 0,0 10px,10px -10px,-10px 0;
+  border:1px solid var(--line2);
+  border-radius:10px;
+  padding:18px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:340px;
+  overflow:auto;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.18);
+}
+.canvasStageBox{
+  position:relative;
+  display:inline-grid;
+  place-items:center;
+  width:min(100%,470px);
+  aspect-ratio:1;
+}
+.paintCanvas{
+  width:100%;
+  height:100%;
+  background:white;
+  image-rendering:pixelated;
+  touch-action:none;
+  cursor:crosshair;
+  box-shadow:0 0 0 1px rgba(0,0,0,.22),0 10px 26px rgba(0,0,0,.28);
+}
+.gridOverlay{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(to right,rgba(124,93,250,.28) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(124,93,250,.28) 1px,transparent 1px);
+  background-size:calc(100% / 16) calc(100% / 16);
+}
+.hudPill{
+  position:absolute;
+  right:10px;
+  bottom:10px;
+  background:rgba(13,16,23,.86);
+  color:#e2e8f0;
+  border:1px solid rgba(255,255,255,.12);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:6px;
+  pointer-events:none;
+}
+
+/* Seletor de cores + swatches */
+.colorUI{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center}
+.colorUI>div{min-width:0;width:100%}
+.wheel{display:block;justify-self:center;width:156px;height:156px;touch-action:none;cursor:crosshair}
+.sv{display:block;width:100%;max-width:100%;height:122px;border-radius:8px;border:1px solid var(--line);touch-action:none;cursor:crosshair}
+.colorUI .row{width:100%;min-width:0}
+.colorUI .row input#hex,.colorUI .row input#animHex{flex:1;min-width:0;width:0!important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase}
+.colorUI .row input#nativeColor,.colorUI .row input#animColor{flex:0 0 44px;width:44px}
+.colorPreview{width:30px;height:30px;border-radius:8px;border:2px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(0,0,0,.3);flex:0 0 30px}
+.swatchGrid{
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  gap:5px;
+  margin-top:10px;
+}
+.swatchBtn{
+  padding:0;
+  width:100%;
+  aspect-ratio:1;
+  border-radius:5px;
+  border:1px solid rgba(255,255,255,.18);
+  min-height:22px;
+}
+.swatchBtn:hover{transform:scale(1.1);z-index:2;border-color:#fff}
+
+/* Galeria de projetos */
+.projectGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px}
+.projectCard{
+  border:1px solid var(--line);
+  background:var(--panel2);
+  padding:10px;
+  border-radius:11px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  transition:border-color .15s ease,transform .12s ease;
+}
+.projectCard:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.thumb{
+  width:100%;
+  aspect-ratio:1;
+  background:#fff;
+  object-fit:contain;
+  border-radius:7px;
+  border:1px solid var(--line);
+  image-rendering:pixelated;
+}
+.cardBtns{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.cardBtns button{flex:1}
+.empty{border:1px dashed var(--line2);border-radius:12px;padding:34px 20px;text-align:center}
+
+/* Animation Studio */
+.animLayout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
+.animCanvasWrap{
+  position:relative;
+  background-color:var(--checkerA);
+  background-image:
+    linear-gradient(45deg,var(--checkerB) 25%,transparent 25%),
+    linear-gradient(-45deg,var(--checkerB) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,var(--checkerB) 75%),
+    linear-gradient(-45deg,transparent 75%,var(--checkerB) 75%);
+  background-size:20px 20px;
+  background-position:0 0,0 10px,10px -10px,-10px 0;
+  border:1px solid var(--line2);
+  border-radius:10px;
+  padding:16px;
+  display:grid;
+  place-items:center;
+  min-height:330px;
+}
+.animCanvas{
+  width:min(100%,330px);
+  aspect-ratio:1;
+  background:white;
+  image-rendering:pixelated;
+  touch-action:none;
+  cursor:crosshair;
+  box-shadow:0 0 0 1px rgba(0,0,0,.22),0 10px 26px rgba(0,0,0,.28);
+}
+.frames{display:flex;gap:8px;overflow:auto;padding:8px 2px}
+.frame{
+  min-width:82px;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  border-radius:9px;
+  padding:6px;
+  cursor:pointer;
+  flex-direction:column;
+}
+.frame.selected{border:2px solid var(--accent);background:rgba(124,93,250,.16)}
+.frame img{width:64px;height:64px;display:block;background:white;border-radius:5px;image-rendering:pixelated}
+.frame span{display:block;font-size:11px;text-align:center;margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.previewStage{
+  background-color:var(--checkerA);
+  background-image:
+    linear-gradient(45deg,var(--checkerB) 25%,transparent 25%),
+    linear-gradient(-45deg,var(--checkerB) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,var(--checkerB) 75%),
+    linear-gradient(-45deg,transparent 75%,var(--checkerB) 75%);
+  background-size:16px 16px;
+  background-position:0 0,0 8px,8px -8px,-8px 0;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:12px;
+  display:grid;
+  place-items:center;
+  margin-bottom:10px;
+}
+.previewCanvas{width:168px;height:168px;background:white;border-radius:5px;image-rendering:pixelated;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.sizeControl{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);padding:4px 8px;border-radius:7px;border:1px solid var(--line)}
+.sizeControl input{width:66px;padding:3px 6px}
+
+/* Barra de status inferior estilo software profissional */
+.statusBar{
+  height:28px;
+  background:var(--panel);
+  border-top:1px solid var(--line);
+  padding:0 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11.5px;
+  color:var(--muted);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.statusDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}
+
+.welcomeOverlay{position:fixed;inset:0;background:rgba(10,12,20,.88);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:100}
+.welcomeBox{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.welcomeBox h2{margin:0 0 6px;font-size:21px}
+.welcomePrivacy{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:12px;color:var(--muted)}
+.errorBox{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);color:#fca5a5;padding:9px 11px;border-radius:9px;font-size:12px;margin-top:10px}
+.light .errorBox{color:#b91c1c;background:#fee2e2;border-color:#fca5a5}
+
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px}
+  .navtitle,.sidebarFooter{display:none}
+  .nav{width:auto;white-space:nowrap}
+  .workspace,.animLayout{grid-template-columns:1fr}
+  main{padding:14px}
+  .top{padding:0 10px}
+  .statusBar{display:none}
+}
+@media(max-width:520px){
+  .wheel{width:min(156px,100%);height:auto;aspect-ratio:1}
+}
+</style></head>
+<body>
+<!-- Tela de primeira entrada (exibida somente quando nenhum perfil local existe ainda) -->
+<div id="welcomeOverlay" class="welcomeOverlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcomeBox">
+    <div class="row" style="margin-bottom:10px">
+      <div class="logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      </div>
+      <div>
+        <h2 id="welcomeTitle">Bem-vindo ao PixelForge Studio</h2>
+        <div class="muted small">Configure seu perfil local para começar</div>
+      </div>
+    </div>
+    <p class="muted small" style="margin:0 0 12px">Antes de entrar, informe seu nome. Nenhum perfil, desenho ou projeto existe ainda nesta instalação.</p>
+    <div class="row" style="margin-bottom:10px">
+      <label style="flex:1;min-width:180px">Seu nome
+        <input id="firstRunName" maxlength="32" placeholder="Ex: João, Pedro, Ana..." autocomplete="off" style="width:100%;margin-top:4px">
+      </label>
+      <label style="width:84px">Avatar
+        <input id="firstRunAvatar" maxlength="4" value="🙂" style="width:100%;margin-top:4px;text-align:center">
+      </label>
+    </div>
+    <div id="firstRunError" class="errorBox hidden"></div>
+    <div class="welcomePrivacy">
+      <strong>Privacidade total:</strong> O PixelForge Studio funciona 100% offline no seu navegador. Seu nome e seus desenhos não são enviados para nenhum servidor ou internet — tudo fica salvo apenas no armazenamento local deste dispositivo.
+    </div>
+    <button id="confirmFirstRun" class="primary" style="width:100%;padding:11px;font-weight:700">Criar perfil e entrar no estúdio</button>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    </div>
+    <span>PixelForge Studio</span>
+    <span class="verChip">v0.9</span>
+  </div>
+  <div class="topright">
+    <span class="badge" id="topProfileBadge">● Projeto local</span>
+    <button id="focusModeBtn" type="button" title="Esconder ou mostrar menu lateral">◫ Modo foco</button>
+    <button id="themeBtn" title="Alternar tema claro/escuro">☀ Tema</button>
+    <button class="primary" id="saveBtn">Salvar projeto</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside>
+    <div class="navtitle">Estúdio</div>
+    <button class="nav active" data-page="home">
+      <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      Início
+    </button>
+    <button class="nav" data-page="paint">
+      <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m14.5 3.5 6 6L8 22H2v-6L14.5 3.5Z"/></svg>
+      Paint
+    </button>
+    <button class="nav" data-page="animation">
+      <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+      Animation
+    </button>
+    <button class="nav" data-page="projects">
+      <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg>
+      Meus desenhos
+    </button>
+
+    <div class="navtitle">Sistema</div>
+    <button class="nav" data-page="profile">
+      <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>
+      Perfil
+    </button>
+    <button class="nav" data-page="settings">
+      <svg class="navIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.14.13.02.27.04.41.04H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      Configurações
+    </button>
+
+    <div class="sidebarFooter">
+      <div style="margin-bottom:5px"><span class="kbd">B</span> Pincel &nbsp; <span class="kbd">E</span> Borracha</div>
+      <div><span class="kbd">Ctrl+Z</span> Desfazer</div>
+    </div>
+  </aside>
+
+  <main>
+    <section id="home" class="page">
+      <div class="head">
+        <div>
+          <h1>Seu pequeno estúdio 2D</h1>
+          <div class="muted">Desenhe sprites, crie animações quadro a quadro e organize seus ativos 2D offline.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Projeto atual</h3>
+        <div class="row">
+          <input id="projectName" value="Meu primeiro projeto" aria-label="Nome do projeto" style="max-width:380px;width:100%">
+          <span class="muted small">Usado ao exportar arquivos <span class="mono">.ptml</span> e imagens.</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>O que vamos criar?</h3>
+        <div class="quickGrid">
+          <button class="quickTile" data-go="paint">
+            <strong>Novo sprite no Paint</strong>
+            <span>Desenhe personagens e itens pixel por pixel</span>
+          </button>
+          <button class="quickTile" data-go="animation">
+            <strong>Criar animação</strong>
+            <span>Monte ciclos de movimento com onion skin</span>
+          </button>
+          <button class="quickTile" data-go="paint">
+            <strong>Criar mapa no Paint</strong>
+            <span>Ajuste a grade até 638×638 e pinte cenários</span>
+          </button>
+          <button class="quickTile" data-go="projects">
+            <strong>Meus desenhos</strong>
+            <span>Abra, exporte ou gerencie itens salvos</span>
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Armazenamento local e portátil</h3>
+        <p class="muted" style="margin:0">O botão <strong>Salvar na galeria</strong> grava seus trabalhos no armazenamento local deste navegador (IndexedDB). Use <strong>Salvar projeto</strong> para baixar um arquivo <span class="mono">.ptml</span> e abrir em outro computador.</p>
+      </div>
+      <div class="card">
+        <h3>Ideias integradas para o estúdio 2D</h3>
+        <div class="ideasBoard">
+          <div class="ideaCard">
+            <strong>Prévia de tile repetido (2×2)</strong>
+            <p>Veja o desenho atual repetido em grade 2×2 para checar emendas de chão, grama ou parede.</p>
+            <div class="tileRepeatGrid" style="margin-top:8px" aria-label="Prévia 2x2 de tile">
+              <img class="tileRepeatCell" alt="Tile 1">
+              <img class="tileRepeatCell" alt="Tile 2">
+              <img class="tileRepeatCell" alt="Tile 3">
+              <img class="tileRepeatCell" alt="Tile 4">
+            </div>
+          </div>
+          <div class="ideaCard">
+            <strong>Dicas rápidas de pixel art</strong>
+            <p>Evite degraus irregulares em linhas diagonais (<em>jaggies</em>) e use contraste claro-escuro para destacar silhuetas.</p>
+          </div>
+          <div class="ideaCard">
+            <strong>Espelho &amp; grade no Paint</strong>
+            <p>Ative <strong>Espelho</strong> para simetria instantânea e <strong>Grade</strong> para alinhar pixels em telas de toque ou PC.</p>
+          </div>
+          <div class="ideaCard">
+            <strong>Backup em .ptml</strong>
+            <p>Exporte arquivos <span class="mono">.ptml</span> antes de limpar dados do navegador para guardar seus jogos 2D.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="paint" class="page hidden">
+      <div class="head">
+        <div>
+          <h1>Paint</h1>
+          <div class="muted">Crie sprites, cenários e mapas livremente com precisão de pixel.</div>
+        </div>
+        <div class="row">
+          <button id="newDrawing">＋ Novo desenho</button>
+          <button id="saveDrawing" class="primary">Salvar na galeria</button>
+          <button id="savePtml">Salvar .ptml</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <div class="card">
+          <div class="toolbarStrip">
+            <button class="tool active" data-tool="brush" title="Atalho: B">✏ Pincel</button>
+            <button class="tool" data-tool="eraser" title="Atalho: E">▱ Borracha</button>
+            <button id="mirrorToggle" type="button" title="Espelhar traço horizontalmente">⇄ Espelho: off</button>
+            <button id="gridToggle" type="button" title="Mostrar ou ocultar grade 16×16">⊞ Grade: off</button>
+            <span class="sep"></span>
+            <button id="undo" title="Atalho: Ctrl+Z">↶ Desfazer</button>
+            <button id="clearPaint">Limpar</button>
+            <span class="sep"></span>
+            <label class="sizeControl small">Pixels <input id="paintSize" type="number" min="1" max="638" value="64"></label>
+            <label class="sizeControl small">Pincel <input id="paintBrush" type="number" min="1" max="638" value="1"></label>
+            <span class="sep"></span>
+            <select id="imageFormat" aria-label="Formato da imagem">
+              <option value="image/png">PNG</option>
+              <option value="image/jpeg">JPG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+            <button id="exportPng">Exportar imagem</button>
+          </div>
+          <div class="canvasWrap" style="margin-top:12px">
+            <div class="canvasStageBox">
+              <canvas id="paintCanvas" class="paintCanvas" width="64" height="64"></canvas>
+              <div id="paintGridOverlay" class="gridOverlay hidden"></div>
+            </div>
+            <div class="hudPill" id="paintHud">X: 0, Y: 0 · 64×64px</div>
+          </div>
+          <p class="muted small" style="margin:10px 0 0">Arraste com o mouse ou toque para desenhar. Salve para encontrar o desenho em “Meus desenhos”.</p>
+        </div>
+
+        <div class="card">
+          <h3>Seletor de cor</h3>
+          <div class="colorUI">
+            <canvas id="wheel" class="wheel" width="200" height="200"></canvas>
+            <div>
+              <canvas id="sv" class="sv" width="180" height="130"></canvas>
+              <div class="row" style="margin-top:9px">
+                <span class="colorPreview" id="colorPreview"></span>
+                <input id="hex" value="#8b5cf6" maxlength="7">
+                <input id="nativeColor" type="color" value="#8b5cf6" title="Abrir seletor de cor">
+              </div>
+              <div class="swatchGrid" id="paintSwatches" aria-label="Paleta rápida"></div>
+              <div class="muted small" style="margin-top:8px">Clique numa cor rápida acima ou ajuste o tom no círculo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="animation" class="page hidden">
+      <div class="head">
+        <div>
+          <h1>Animation Studio</h1>
+          <div class="muted">Desenhe cada quadro e reproduza sua animação quadro a quadro.</div>
+        </div>
+        <div class="row">
+          <button id="playAnim" class="primary">▶ Reproduzir</button>
+          <button id="stopAnim">■ Parar</button>
+        </div>
+      </div>
+      <div class="animLayout">
+        <div>
+          <div class="card">
+            <div class="toolbarStrip">
+              <label class="small muted">Nome <input id="animName" value="Minha animação" style="width:150px"></label>
+              <label class="small muted">FPS <input id="fps" type="number" min="1" max="24" value="6" style="width:62px"></label>
+              <button id="addFrame" class="primary">＋ Quadro</button>
+              <button id="duplicateFrame">Duplicar</button>
+              <button id="deleteFrame">Excluir</button>
+              <button id="copyPrevious">Copiar anterior</button>
+              <label class="sizeControl small">Pixels <input id="animSize" type="number" min="1" max="638" value="64"></label>
+              <label class="sizeControl small">Pincel <input id="animBrush" type="number" min="1" max="638" value="1"></label>
+              <label class="small">Imagem <input id="animImageFile" type="file" accept="image/*" style="max-width:170px"></label>
+            </div>
+            <div class="animCanvasWrap" style="margin-top:12px">
+              <canvas id="animCanvas" class="animCanvas" width="64" height="64"></canvas>
+              <div class="hudPill" id="animHud">Quadro 1/1 · 6 FPS</div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="animTool active" data-tool="brush">✏ Desenhar</button>
+              <button class="animTool" data-tool="eraser">▱ Apagar</button>
+              <button id="onion">◉ Onion skin: desligado</button>
+            </div>
+            <p class="muted small" id="animHint" style="margin:10px 0 0">Este quadro está vazio. Escolha uma cor e desenhe na área acima. Depois adicione outro quadro para criar movimento.</p>
+          </div>
+          <div class="card">
+            <h3>Timeline de quadros</h3>
+            <div class="frames" id="frames"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Pré-visualização</h3>
+            <div class="previewStage">
+              <canvas id="animPreview" class="previewCanvas" width="64" height="64"></canvas>
+            </div>
+            <p class="muted small">Aperte Reproduzir para visualizar o loop em tempo real.</p>
+            <div class="row">
+              <button id="saveAnim" class="primary" style="width:100%">Salvar animação</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Cor do pincel</h3>
+            <div class="colorUI">
+              <canvas id="animWheel" class="wheel" width="200" height="200" aria-label="Seletor de tonalidade"></canvas>
+              <div>
+                <canvas id="animSv" class="sv" width="180" height="130" aria-label="Seletor de saturação e brilho"></canvas>
+                <div class="row" style="margin-top:9px">
+                  <span class="colorPreview" id="animColorPreview"></span>
+                  <input id="animHex" value="#8b5cf6" maxlength="7" aria-label="Código hexadecimal da cor">
+                  <input id="animColor" type="color" value="#8b5cf6" title="Abrir seletor nativo" aria-label="Seletor de cor do sistema">
+                </div>
+                <div class="swatchGrid" id="animSwatches" aria-label="Paleta rápida da animação"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="page hidden">
+      <div class="head">
+        <div>
+          <h1>Meus desenhos e projetos</h1>
+          <div class="muted">Veja, abra ou exporte o que você salvou neste navegador.</div>
+        </div>
+        <button class="primary" id="exportAll">Exportar projeto .ptml</button>
+      </div>
+      <div class="card">
+        <h3>Filtro por coleção</h3>
+        <div class="row" id="galleryFilterRow">
+          <button type="button" class="galleryFilterBtn active" data-filter="all">Todos</button>
+          <button type="button" class="galleryFilterBtn" data-filter="drawing">Desenhos</button>
+          <button type="button" class="galleryFilterBtn" data-filter="animation">Animações</button>
+        </div>
+      </div>
+      <div id="projectGallery" class="projectGrid"></div>
+      <div class="card" style="margin-top:14px">
+        <h3>Abrir projeto de arquivo</h3>
+        <p class="muted small" style="margin-top:0">Selecione um arquivo <span class="mono">.ptml</span> ou <span class="mono">.json</span> exportado anteriormente.</p>
+        <input type="file" id="importFile" accept=".ptml,.json,application/json">
+      </div>
+    </section>
+
+    <section id="profile" class="page hidden">
+      <div class="head">
+        <div>
+          <h1>Perfis locais</h1>
+          <div class="muted">Identifique quem está usando este PixelForge neste dispositivo. Não há contas online.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Perfil ativo</h3>
+        <div class="row"><select id="activeProfile" aria-label="Selecionar perfil"></select><span id="profileRole" class="badge"></span></div>
+        <div class="row" style="margin-top:12px"><label>Nome <input id="profileName" maxlength="32" placeholder="Nome do perfil"></label><label>Avatar (emoji) <input id="profileAvatar" maxlength="4" value="🙂" style="width:75px"></label><label>Foto <input id="profilePhotoFile" type="file" accept="image/*"></label><button id="saveProfile" class="primary">Salvar perfil</button></div>
+        <div id="profileNameError" class="errorBox hidden"></div>
+      </div>
+      <div class="card">
+        <h3>Proteção do proprietário</h3>
+        <div class="row"><label>Código do proprietário <input id="ownerPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Crie um código"></label><button id="unlockOwner">Desbloquear proprietário</button><button id="saveOwnerPin">Definir/alterar código</button></div>
+        <p class="muted small" style="margin-bottom:0">O perfil especial de proprietário é controlado exclusivamente pelo sistema. O código será solicitado ao alternar para o perfil protegido.</p>
+      </div>
+      <div class="card">
+        <h3>Adicionar pessoa</h3>
+        <div class="row"><input id="newProfileName" maxlength="32" placeholder="Nome do novo perfil"><input id="newProfileAvatar" maxlength="4" value="🙂" style="width:75px" aria-label="Avatar"><button id="addProfile">＋ Criar perfil</button></div>
+        <div id="newProfileError" class="errorBox hidden"></div>
+        <p class="muted small" style="margin-bottom:0">Somente o proprietário autorizado pode alterar permissões e remover outros perfis. Nomes reservados são bloqueados.</p>
+      </div>
+      <div class="card">
+        <h3>Perfis cadastrados</h3>
+        <div id="profileList" class="projectGrid"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="page hidden">
+      <div class="head">
+        <div>
+          <h1 data-i18n="settingsTitle">Configurações</h1>
+          <div class="muted" data-i18n="settingsSub">Preferências locais deste navegador.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="betaSection">Status e futuro do aplicativo</h3>
+        <p class="muted small" data-i18n="betaNotice" style="margin:0">Este projeto ainda está em desenvolvimento inicial e, no futuro, pretendo lançar uma versão beta completa do PixelForge Studio com novos recursos e melhorias.</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="langSection">Idioma / Language</h3>
+        <div class="row" style="gap:10px;align-items:center">
+          <label for="settingLanguage" data-i18n="chooseLang">Idioma do aplicativo</label>
+          <select id="settingLanguage">
+            <option value="pt-BR">Português (Brasil)</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="ru">Русский</option>
+            <option value="custom" data-i18n="customLangOption">Outro idioma (digitar qualquer um)...</option>
+          </select>
+          <button id="detectBrowserLangBtn" type="button" data-i18n="detectBrowserBtn">🌐 Detectar navegador</button>
+        </div>
+        <div id="customLangRow" class="row hidden" style="margin-top:10px;gap:8px">
+          <input id="customLanguageInput" type="text" maxlength="48" placeholder="Ex: Espanhol, Japonês, Alemão, Latim..." style="max-width:280px;width:100%">
+          <span class="muted small" data-i18n="customLangHint">Digite o idioma que você quiser usar.</span>
+        </div>
+        <p id="detectedLangInfo" class="muted small" style="margin:8px 0 0"></p>
+        <p id="translationStatusNote" class="muted small" style="margin:6px 0 0"></p>
+      </div>
+      <div class="card"><h3>Arquivos .ptml</h3><label class="row"><input id="includeProfilePtml" type="checkbox"> Incluir nome e avatar do perfil ao salvar arquivos .ptml</label><p class="muted small" style="margin-bottom:0">Quando ativado, o arquivo exportado registra quem criou/salvou o projeto.</p></div>
+      <div class="card"><h3>Aparência</h3><label class="row">Tema do aplicativo <select id="settingTheme"><option value="dark">Escuro</option><option value="light">Claro</option></select></label><p class="muted small" style="margin-bottom:0">Escolha como o PixelForge será exibido neste navegador.</p></div>
+      <div class="card"><h3>Preferências de edição</h3><label class="row">Formato padrão para exportar imagens <select id="settingImageFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label><label class="row"><input id="confirmClear" type="checkbox"> Pedir confirmação antes de limpar desenhos e mapas</label><label class="row"><input id="confirmDelete" type="checkbox"> Pedir confirmação antes de excluir projetos da galeria</label><label class="row"><input id="showCreator" type="checkbox"> Mostrar o criador dos projetos na galeria</label><p class="muted small" style="margin-bottom:0">Essas preferências são salvas apenas neste navegador.</p></div>
+      <div class="card"><h3>Permissões dos perfis</h3><p id="ownerSettingsHint" class="muted small">Somente o proprietário autorizado pode alterar estas permissões.</p><label class="row"><input id="membersCanEdit" type="checkbox"> Permitir que outros perfis editem projetos</label><label class="row"><input id="membersCanDelete" type="checkbox"> Permitir que outros perfis excluam projetos</label><button id="saveSettings" class="primary">Salvar configurações</button></div>
+      <div class="card"><h3>Sobre perfis locais</h3><p class="muted small" style="margin-bottom:0">Os perfis ficam salvos apenas neste navegador e dispositivo. Eles ajudam a identificar autores e aplicar regras dentro do app, mas não são uma proteção contra alguém que edite diretamente o HTML ou os dados do navegador.</p></div>
+    </section>
+  </main>
+</div>
+
+<div class="statusBar" id="statusBar">
+  <div><span class="statusDot"></span><span id="statusLeft">PixelForge Studio v0.9 · Local</span></div>
+  <div id="statusRight">Canvas 64×64 · Ferramenta: Pincel</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let galleryFilter='all';
+function go(id){$$('.page').forEach(p=>p.classList.toggle('hidden',p.id!==id));$$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='home')refreshTileRepeatPreview();if(id==='projects')renderGallery();if(id==='profile')renderProfiles();if(id==='settings')renderSettings()}
+$$('.nav').forEach(b=>b.onclick=()=>go(b.dataset.page));
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$$('.galleryFilterBtn').forEach(btn=>btn.onclick=()=>{galleryFilter=btn.dataset.filter;$$('.galleryFilterBtn').forEach(b=>b.classList.toggle('active',b===btn));renderGallery()});
+
+const STORE='pixelforge_studio_03';
+let saved=[];
+try{saved=JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){}
+
+/* Sistema de perfis locais, primeira entrada, idioma e proteção de nomes reservados */
+const PF_PROFILE_KEY='pixelforge_profiles_v1';
+const PF_SETTINGS_KEY='pixelforge_settings_v1';
+const PF_SYSTEM_OWNER_ID='pf_system_owner_protected';
+const RESERVED_WORDS=['owner','dono','admin','administrator','administrador','root','superuser','proprietario'];
+
+let profiles=[];
+try{profiles=JSON.parse(localStorage.getItem(PF_PROFILE_KEY)||'[]')}catch(e){}
+let pfSettings={includeProfilePtml:true,membersCanEdit:false,membersCanDelete:false,theme:'dark',imageFormat:'image/png',confirmClear:true,confirmDelete:true,showCreator:true,language:'',customLanguage:'',languageManuallySet:false,focusMode:false};
+try{pfSettings={...pfSettings,...JSON.parse(localStorage.getItem(PF_SETTINGS_KEY)||'{}')}}catch(e){}
+let activeProfileId=localStorage.getItem('pixelforge_active_profile')||'';
+let ownerPin=localStorage.getItem('pixelforge_owner_pin')||'';
+let ownerUnlocked=!ownerPin;
+
+function applyTheme(){document.body.classList.toggle('light',pfSettings.theme==='light');$('#themeBtn').textContent=document.body.classList.contains('light')?'🌙 Tema':'☀ Tema'}
+$('#themeBtn').onclick=()=>{pfSettings.theme=document.body.classList.contains('light')?'dark':'light';localStorage.setItem(PF_SETTINGS_KEY,JSON.stringify(pfSettings));applyTheme();};
+
+function applyFocusMode(){
+  document.body.classList.toggle('focus-mode',!!pfSettings.focusMode);
+  const btn=$('#focusModeBtn');
+  if(btn)btn.classList.toggle('active',!!pfSettings.focusMode);
+}
+$('#focusModeBtn').onclick=()=>{
+  pfSettings.focusMode=!pfSettings.focusMode;
+  localStorage.setItem(PF_SETTINGS_KEY,JSON.stringify(pfSettings));
+  applyFocusMode();
+};
+
+const I18N_DICT={
+  'pt-BR':{
+    settingsTitle:'Configurações',
+    settingsSub:'Preferências locais deste navegador.',
+    betaSection:'Status e futuro do aplicativo',
+    betaNotice:'Este projeto ainda está em desenvolvimento inicial e, no futuro, pretendo lançar uma versão beta completa do PixelForge Studio com novos recursos e melhorias.',
+    langSection:'Idioma / Language',
+    chooseLang:'Idioma do aplicativo',
+    customLangOption:'Outro idioma (digitar qualquer um)...',
+    detectBrowserBtn:'🌐 Detectar navegador',
+    customLangHint:'Digite o idioma que você quiser usar.'
+  },
+  'en':{
+    settingsTitle:'Settings',
+    settingsSub:'Local preferences stored in this browser.',
+    betaSection:'App status & future',
+    betaNotice:'This project is still in early development and, in the future, I plan to release a full beta version of PixelForge Studio with new features and improvements.',
+    langSection:'Language / Idioma',
+    chooseLang:'App language',
+    customLangOption:'Other language (type any language)...',
+    detectBrowserBtn:'🌐 Detect browser',
+    customLangHint:'Type any language you want to use.'
+  },
+  'es':{
+    settingsTitle:'Configuración',
+    settingsSub:'Preferencias locales en este navegador.',
+    betaSection:'Estado y futuro de la aplicación',
+    betaNotice:'Este proyecto aún está en desarrollo inicial y, en el futuro, pretendo lanzar una versión beta completa de PixelForge Studio con nuevas funciones y mejoras.',
+    langSection:'Idioma / Language',
+    chooseLang:'Idioma de la aplicación',
+    customLangOption:'Otro idioma (escribir cualquiera)...',
+    detectBrowserBtn:'🌐 Detectar navegador',
+    customLangHint:'Escribe el idioma que quieras usar.'
+  }
+};
+
+const TRANSLATION_PHRASES={
+  'en':{
+    'Seu pequeno estúdio 2D':'Your small 2D studio',
+    'Desenhe sprites, crie animações quadro a quadro e organize seus ativos 2D offline.':'Draw sprites, create frame-by-frame animations, and organize your 2D assets offline.',
+    'Projeto atual':'Current project',
+    'Usado ao exportar arquivos .ptml e imagens.':'Used when exporting .ptml files and images.',
+    'O que vamos criar?':'What shall we create?',
+    'Novo sprite no Paint':'New sprite in Paint',
+    'Desenhe personagens e itens pixel por pixel':'Draw characters and items pixel by pixel',
+    'Criar animação':'Create animation',
+    'Monte ciclos de movimento com onion skin':'Build movement cycles with onion skin',
+    'Criar mapa no Paint':'Create map in Paint',
+    'Ajuste a grade até 638×638 e pinte cenários':'Adjust grid up to 638×638 and paint scenes',
+    'Meus desenhos':'My drawings',
+    'Abra, exporte ou gerencie itens salvos':'Open, export, or manage saved items',
+    'Armazenamento local e portátil':'Local and portable storage',
+    'Crie sprites, cenários e mapas livremente com precisão de pixel.':'Create sprites, scenes, and maps freely with pixel precision.',
+    '＋ Novo desenho':'＋ New drawing',
+    'Salvar na galeria':'Save to gallery',
+    'Salvar .ptml':'Save .ptml',
+    '✏ Pincel':'✏ Brush',
+    '▱ Borracha':'▱ Eraser',
+    '↶ Desfazer':'↶ Undo',
+    'Limpar':'Clear',
+    'Exportar imagem':'Export image',
+    'Pixels':'Pixels',
+    'Pincel':'Brush',
+    'Seletor de cor':'Color picker',
+    'Desenhe cada quadro e reproduza sua animação quadro a quadro.':'Draw each frame and play your animation frame by frame.',
+    '▶ Reproduzir':'▶ Play',
+    '■ Parar':'■ Stop',
+    'Nome':'Name',
+    '＋ Quadro':'＋ Frame',
+    'Duplicar':'Duplicate',
+    'Excluir':'Delete',
+    'Copiar anterior':'Copy previous',
+    'Imagem':'Image',
+    '✏ Desenhar':'✏ Draw',
+    '▱ Apagar':'▱ Erase',
+    'Cor do pincel':'Brush color',
+    'Timeline de quadros':'Frame timeline',
+    'Pré-visualização':'Preview',
+    'Salvar animação':'Save animation',
+    'Meus desenhos e projetos':'My drawings and projects',
+    'Veja, abra ou exporte o que você salvou neste navegador.':'View, open, or export what you saved in this browser.',
+    'Exportar projeto .ptml':'Export project .ptml',
+    'Abrir projeto de arquivo':'Open project from file',
+    'Perfis locais':'Local profiles',
+    'Proteção do proprietário':'Owner protection',
+    'Adicionar pessoa':'Add person',
+    'Perfis cadastrados':'Registered profiles',
+    'Salvar configurações':'Save settings'
+  },
+  'es':{
+    'Seu pequeno estúdio 2D':'Tu pequeño estudio 2D',
+    'Desenhe sprites, crie animações quadro a quadro e organize seus ativos 2D offline.':'Dibuja sprites, crea animaciones cuadro a cuadro y organiza tus recursos 2D sin conexión.',
+    'Projeto atual':'Proyecto actual',
+    'Usado ao exportar arquivos .ptml e imagens.':'Se usa al exportar archivos .ptml e imágenes.',
+    'O que vamos criar?':'¿Qué vamos a crear?',
+    'Novo sprite no Paint':'Nuevo sprite en Paint',
+    'Desenhe personagens e itens pixel por pixel':'Dibuja personajes y objetos píxel por píxel',
+    'Criar animação':'Crear animación',
+    'Monte ciclos de movimento com onion skin':'Crea ciclos de movimiento con papel cebolla',
+    'Criar mapa no Paint':'Crear mapa en Paint',
+    'Ajuste a grade até 638×638 e pinte cenários':'Ajusta la cuadrícula hasta 638×638 y pinta escenarios',
+    'Meus desenhos':'Mis dibujos',
+    'Abra, exporte ou gerencie itens salvos':'Abre, exporta o administra elementos guardados',
+    'Armazenamento local e portátil':'Almacenamiento local y portátil',
+    'Crie sprites, cenários e mapas livremente com precisão de pixel.':'Crea sprites, escenarios y mapas libremente con precisión de píxel.',
+    '＋ Novo desenho':'＋ Nuevo dibujo',
+    'Salvar na galeria':'Guardar en galería',
+    'Salvar .ptml':'Guardar .ptml',
+    '✏ Pincel':'✏ Pincel',
+    '▱ Borracha':'▱ Borrador',
+    '↶ Desfazer':'↶ Deshacer',
+    'Limpar':'Limpiar',
+    'Exportar imagem':'Exportar imagen',
+    'Pixels':'Píxeles',
+    'Pincel':'Pincel',
+    'Seletor de cor':'Selector de color',
+    'Desenhe cada quadro e reproduza sua animação quadro a quadro.':'Dibuja cada cuadro y reproduce tu animación cuadro a cuadro.',
+    '▶ Reproduzir':'▶ Reproducir',
+    '■ Parar':'■ Detener',
+    'Nome':'Nombre',
+    '＋ Quadro':'＋ Cuadro',
+    'Duplicar':'Duplicar',
+    'Excluir':'Eliminar',
+    'Copiar anterior':'Copiar anterior',
+    'Imagem':'Imagen',
+    '✏ Desenhar':'✏ Dibujar',
+    '▱ Apagar':'▱ Borrar',
+    'Cor do pincel':'Color del pincel',
+    'Timeline de quadros':'Línea de tiempo',
+    'Pré-visualização':'Vista previa',
+    'Salvar animación':'Guardar animación',
+    'Meus desenhos e projetos':'Mis dibujos y proyectos',
+    'Veja, abra ou exporte o que você salvou neste navegador.':'Mira, abre o exporta lo que guardaste en este navegador.',
+    'Exportar projeto .ptml':'Exportar proyecto .ptml',
+    'Abrir projeto de arquivo':'Abrir proyecto desde archivo',
+    'Perfis locales':'Perfiles locales',
+    'Protección del propietario':'Protección del propietario',
+    'Adicionar persona':'Agregar persona',
+    'Perfis cadastrados':'Perfiles registrados',
+    'Salvar configurações':'Guardar configuración'
+  }
+};
+
+const ORIGINAL_TEXT_MAP=new WeakMap();
+
+function registerTranslatableNodes(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+    const parent=node.parentElement;
+    if(!parent)continue;
+    if(['SCRIPT','STYLE','INPUT','TEXTAREA','SELECT','OPTION'].includes(parent.tagName))continue;
+    if(!ORIGINAL_TEXT_MAP.has(node)){
+      const raw=node.nodeValue;
+      if(raw&&raw.trim().length>0){
+        ORIGINAL_TEXT_MAP.set(node,raw);
+      }
+    }
+  }
+}
+
+function translateTextByLang(originalText,langCode,customLang){
+  const trimmed=originalText.trim();
+  if(!trimmed)return originalText;
+  if(langCode==='pt-BR')return originalText;
+  const dict=TRANSLATION_PHRASES[langCode];
+  if(dict&&dict[trimmed]){
+    return originalText.replace(trimmed,dict[trimmed]);
+  }
+  const targetLabel=(langCode==='custom'?(customLang||'Custom'):langCode);
+  return originalText.replace(trimmed,trimmed+' ['+targetLabel+']');
+}
+
+function applyFullHtmlTranslation(langCode,customLang){
+  registerTranslatableNodes();
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+    const parent=node.parentElement;
+    if(!parent)continue;
+    if(['SCRIPT','STYLE','INPUT','TEXTAREA','SELECT','OPTION'].includes(parent.tagName))continue;
+    if(parent.hasAttribute('data-i18n'))continue;
+    if(['paintHud','animHud','statusLeft','statusRight','detectedLangInfo','translationStatusNote','topProfileBadge'].includes(parent.id))continue;
+    const baseText=ORIGINAL_TEXT_MAP.get(node);
+    if(typeof baseText==='string'){
+      node.nodeValue=translateTextByLang(baseText,langCode,customLang);
+    }
+  }
+}
+
+function detectBrowserLanguage(){
+  const raw=(navigator.language||(Array.isArray(navigator.languages)&&navigator.languages[0])||'pt-BR').trim();
+  const lower=raw.toLowerCase();
+  if(lower.startsWith('pt'))return {code:'pt-BR',custom:'',raw};
+  if(lower.startsWith('en'))return {code:'en',custom:'',raw};
+  if(lower.startsWith('es'))return {code:'es',custom:'',raw};
+  return {code:'custom',custom:raw,raw};
+}
+
+function applyLanguage(){
+  const langCode=pfSettings.language||'pt-BR';
+  const customVal=pfSettings.customLanguage||'';
+  const pack=I18N_DICT[langCode]||{
+    ...I18N_DICT['pt-BR'],
+    langSection:'Language: '+(customVal||langCode)
+  };
+  document.documentElement.lang=langCode==='custom'?'en':langCode;
+  $$('[data-i18n]').forEach(el=>{
+    const key=el.getAttribute('data-i18n');
+    if(pack[key])el.textContent=pack[key];
+  });
+  applyFullHtmlTranslation(langCode,customVal);
+  const info=$('#detectedLangInfo');
+  const note=$('#translationStatusNote');
+  const detected=detectBrowserLanguage();
+  if(info){
+    const activeLabel=langCode==='custom'?(customVal||'Custom'):langCode;
+    info.textContent='Navegador detectado: '+detected.raw+' · Idioma ativo: '+activeLabel;
+  }
+  if(note){
+    if(langCode==='pt-BR'){
+      note.textContent='Tradução aplicada em todo o HTML: Português (Brasil).';
+    }else if(TRANSLATION_PHRASES[langCode]){
+      note.textContent='Tradução aplicada nos textos do HTML para '+langCode+'.';
+    }else{
+      note.textContent='Modo de idioma personalizado ativo ("'+(customVal||langCode)+'") com tradução aplicada aos textos do HTML.';
+    }
+  }
+}
+
+function syncLanguageControls(){
+  const sel=$('#settingLanguage');
+  const customRow=$('#customLangRow');
+  const customInput=$('#customLanguageInput');
+  if(!sel)return;
+  const current=pfSettings.language||'pt-BR';
+  const hasOption=[...sel.options].some(o=>o.value===current);
+  sel.value=hasOption?current:'custom';
+  if(customInput)customInput.value=pfSettings.customLanguage||'';
+  if(customRow)customRow.classList.toggle('hidden',sel.value!=='custom');
+}
+
+$('#settingLanguage').onchange=()=>{
+  const val=$('#settingLanguage').value;
+  pfSettings.language=val;
+  pfSettings.languageManuallySet=true;
+  if(val!=='custom'){
+    pfSettings.customLanguage='';
+  }else if(!pfSettings.customLanguage){
+    pfSettings.customLanguage=($('#customLanguageInput').value||'').trim()||'English';
+  }
+  localStorage.setItem(PF_SETTINGS_KEY,JSON.stringify(pfSettings));
+  syncLanguageControls();
+  applyLanguage();
+};
+
+$('#customLanguageInput').oninput=()=>{
+  pfSettings.language='custom';
+  pfSettings.languageManuallySet=true;
+  pfSettings.customLanguage=$('#customLanguageInput').value;
+  localStorage.setItem(PF_SETTINGS_KEY,JSON.stringify(pfSettings));
+  applyLanguage();
+};
+
+$('#detectBrowserLangBtn').onclick=()=>{
+  const detected=detectBrowserLanguage();
+  pfSettings.language=detected.code;
+  pfSettings.customLanguage=detected.custom;
+  pfSettings.languageManuallySet=true;
+  localStorage.setItem(PF_SETTINGS_KEY,JSON.stringify(pfSettings));
+  syncLanguageControls();
+  applyLanguage();
+};
+
+const pfId=()=>('pf_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7));
+
+function normalizeForReservedCheck(raw){
+  return String(raw||'')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase()
+    .replace(/[^a-z]/g,'');
+}
+
+function validateUserProfileName(raw){
+  const trimmed=String(raw||'').trim();
+  if(!trimmed)return {ok:false,reason:'Informe um nome válido para continuar.'};
+  if(trimmed.length<2)return {ok:false,reason:'O nome precisa ter pelo menos 2 caracteres.'};
+  const compact=normalizeForReservedCheck(trimmed);
+  const hit=RESERVED_WORDS.find(word=>compact.includes(word));
+  if(hit){
+    return {ok:false,reason:'Este nome contém uma palavra reservada pelo sistema ("'+hit+'") e não pode ser usado.'};
+  }
+  return {ok:true,clean:trimmed};
+}
+
+function saveProfiles(){
+  localStorage.setItem(PF_PROFILE_KEY,JSON.stringify(profiles));
+  localStorage.setItem('pixelforge_active_profile',activeProfileId);
+}
+
+function activeProfile(){
+  return profiles.find(p=>p.id===activeProfileId)||profiles[0]||null;
+}
+
+function isOwner(){
+  const p=activeProfile();
+  return !!p&&p.id===PF_SYSTEM_OWNER_ID&&p.role==='owner'&&p.systemManaged===true&&ownerUnlocked;
+}
+
+function updateTopBadge(){
+  const p=activeProfile();
+  const badge=$('#topProfileBadge');
+  if(!badge)return;
+  badge.textContent=p?((p.avatar||'🙂')+' '+p.name+(p.role==='owner'?' · Proprietário':'')):'● Projeto local';
+}
+
+function profileSnapshot(){
+  if(!pfSettings.includeProfilePtml)return undefined;
+  const p=activeProfile();
+  return p?{id:p.id,name:p.name,avatar:p.avatar||'🙂',photo:p.photo||undefined,role:p.role}:undefined;
+}
+
+function canEditProjects(){return isOwner()||pfSettings.membersCanEdit}
+function canDeleteProjects(){return isOwner()||pfSettings.membersCanDelete}
+
+function createSystemOwnerProfile(){
+  return {
+    id:PF_SYSTEM_OWNER_ID,
+    name:'Proprietário',
+    avatar:'👑',
+    role:'owner',
+    systemManaged:true,
+    createdAt:new Date().toISOString()
+  };
+}
+
+function ensureSystemIntegrity(){
+  const userProfiles=profiles.filter(p=>p&&p.id!==PF_SYSTEM_OWNER_ID&&p.role!=='owner');
+  if(!userProfiles.length){
+    profiles=[];
+    saved=[];
+    try{localStorage.removeItem(PF_PROFILE_KEY);localStorage.removeItem('pixelforge_active_profile');localStorage.removeItem(STORE);}catch(e){}
+    $('#welcomeOverlay').classList.remove('hidden');
+    return false;
+  }
+  let sysOwner=profiles.find(p=>p&&p.id===PF_SYSTEM_OWNER_ID&&p.systemManaged===true);
+  if(!sysOwner)sysOwner=createSystemOwnerProfile();
+  sysOwner.role='owner';
+  sysOwner.systemManaged=true;
+  profiles=[sysOwner,...userProfiles.map(u=>({...u,role:'member',systemManaged:false}))];
+  if(!profiles.some(p=>p.id===activeProfileId)){
+    activeProfileId=userProfiles[0].id;
+  }
+  saveProfiles();
+  $('#welcomeOverlay').classList.add('hidden');
+  updateTopBadge();
+  return true;
+}
+
+$('#confirmFirstRun').onclick=async()=>{
+  const errEl=$('#firstRunError');
+  const check=validateUserProfileName($('#firstRunName').value);
+  if(!check.ok){
+    errEl.textContent=check.reason;
+    errEl.classList.remove('hidden');
+    return;
+  }
+  errEl.classList.add('hidden');
+  const sysOwner=createSystemOwnerProfile();
+  const firstUser={
+    id:pfId(),
+    name:check.clean,
+    avatar:($('#firstRunAvatar').value||'').trim()||'🙂',
+    role:'member',
+    systemManaged:false,
+    createdAt:new Date().toISOString()
+  };
+  saved=[];
+  try{await persist();}catch(e){}
+  profiles=[sysOwner,firstUser];
+  activeProfileId=firstUser.id;
+  saveProfiles();
+  $('#welcomeOverlay').classList.add('hidden');
+  updateTopBadge();
+  renderProfiles();
+  renderSettings();
+  renderGallery();
+};
+
+$('#firstRunName').addEventListener('keydown',e=>{
+  if(e.key==='Enter')$('#confirmFirstRun').click();
+});
+
+function renderProfiles(){
+  if(!profiles.length)return;
+  const active=activeProfile();
+  $('#activeProfile').innerHTML='';
+  profiles.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.id;
+    o.textContent=(p.avatar||'🙂')+' '+p.name+(p.role==='owner'?' (Proprietário do sistema)':'');
+    $('#activeProfile').append(o);
+  });
+  $('#activeProfile').value=activeProfileId;
+  $('#profileRole').textContent=active?.role==='owner'?'Proprietário (Protegido)':'Perfil local';
+  $('#profileName').value=active?.name||'';
+  $('#profileName').disabled=active?.role==='owner';
+  $('#profileAvatar').value=active?.avatar||'🙂';
+  updateTopBadge();
+
+  const list=$('#profileList');
+  list.innerHTML='';
+  profiles.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='projectCard';
+    if(p.photo){
+      const photo=document.createElement('img');
+      photo.src=p.photo;
+      photo.alt='Foto de '+p.name;
+      photo.style.cssText='width:52px;height:52px;object-fit:cover;border-radius:50%;display:block;margin-bottom:6px';
+      card.append(photo);
+    }
+    const h=document.createElement('b');
+    h.textContent=(p.avatar||'🙂')+' '+p.name;
+    const meta=document.createElement('p');
+    meta.className='muted small';
+    meta.style.margin='0';
+    meta.textContent=p.role==='owner'?'Proprietário protegido pelo sistema':'Perfil local';
+    card.append(h,meta);
+    if(isOwner()&&p.role!=='owner'){
+      const del=document.createElement('button');
+      del.textContent='Remover perfil';
+      del.onclick=()=>{
+        const remainingMembers=profiles.filter(x=>x.role!=='owner'&&x.id!==p.id);
+        if(!remainingMembers.length){alert('Mantenha pelo menos um perfil de usuário cadastrado.');return;}
+        if(confirm('Remover o perfil '+p.name+'?')){
+          profiles=profiles.filter(x=>x.id!==p.id);
+          saveProfiles();
+          renderProfiles();
+        }
+      };
+      card.append(del);
+    }
+    list.append(card);
+  });
+}
+
+function renderSettings(){
+  const owner=isOwner();
+  syncLanguageControls();
+  applyLanguage();
+  $('#includeProfilePtml').checked=!!pfSettings.includeProfilePtml;
+  $('#settingTheme').value=pfSettings.theme||'dark';
+  $('#settingImageFormat').value=pfSettings.imageFormat||'image/png';
+  $('#confirmClear').checked=pfSettings.confirmClear!==false;
+  $('#confirmDelete').checked=pfSettings.confirmDelete!==false;
+  $('#showCreator').checked=pfSettings.showCreator!==false;
+  $('#membersCanEdit').checked=!!pfSettings.membersCanEdit;
+  $('#membersCanDelete').checked=!!pfSettings.membersCanDelete;
+  $('#membersCanEdit').disabled=!owner;
+  $('#membersCanDelete').disabled=!owner;
+  $('#saveSettings').disabled=!owner;
+  $('#ownerSettingsHint').textContent=owner?'Você está no perfil do proprietário autorizado e pode alterar permissões.':'Somente o proprietário autorizado pode alterar as permissões dos perfis.';
+}
+
+$('#activeProfile').onchange=()=>{
+  const next=$('#activeProfile').value;
+  const target=profiles.find(p=>p.id===next);
+  if(target?.role==='owner'&&next!==activeProfileId){
+    if(!ownerPin){
+      alert('O perfil do proprietário só pode ser acessado após definir um código de autorização.');
+      $('#activeProfile').value=activeProfileId;
+      return;
+    }
+    const entered=prompt('Digite o código do proprietário:');
+    if(entered!==ownerPin){
+      alert('Código incorreto. Acesso negado.');
+      $('#activeProfile').value=activeProfileId;
+      return;
+    }
+    ownerUnlocked=true;
+  }else if(target?.role!=='owner'){
+    ownerUnlocked=false;
+  }
+  activeProfileId=next;
+  saveProfiles();
+  renderProfiles();
+  renderSettings();
+  renderGallery();
+};
+
+$('#unlockOwner').onclick=()=>{
+  const p=activeProfile();
+  if(p?.role!=='owner'){alert('Selecione o perfil do proprietário primeiro.');return;}
+  if(!ownerPin){
+    ownerUnlocked=true;
+    renderSettings();
+    renderProfiles();
+    alert('Perfil do proprietário desbloqueado. Defina um código agora para mantê-lo protegido.');
+    return;
+  }
+  if($('#ownerPinInput').value===ownerPin){
+    ownerUnlocked=true;
+    $('#ownerPinInput').value='';
+    renderSettings();
+    renderProfiles();
+    alert('Perfil do proprietário desbloqueado.');
+  }else{
+    alert('Código incorreto.');
+  }
+};
+
+$('#saveOwnerPin').onclick=()=>{
+  if(!isOwner()){alert('Somente o proprietário desbloqueado pode definir ou alterar o código.');return;}
+  const v=$('#ownerPinInput').value.trim();
+  if(v.length<4){alert('Use um código com pelo menos 4 caracteres.');return;}
+  ownerPin=v;
+  localStorage.setItem('pixelforge_owner_pin',ownerPin);
+  $('#ownerPinInput').value='';
+  alert('Código do proprietário salvo neste navegador.');
+};
+
+$('#saveProfile').onclick=()=>{
+  const p=activeProfile();
+  const errEl=$('#profileNameError');
+  errEl.classList.add('hidden');
+  if(!p)return;
+  if(p.role!=='owner'){
+    const check=validateUserProfileName($('#profileName').value);
+    if(!check.ok){
+      errEl.textContent=check.reason;
+      errEl.classList.remove('hidden');
+      return;
+    }
+    p.name=check.clean;
+  }
+  p.avatar=$('#profileAvatar').value.trim()||'🙂';
+  const file=$('#profilePhotoFile').files[0];
+  const finish=()=>{saveProfiles();renderProfiles();renderGallery();alert('Perfil atualizado!');};
+  if(file){
+    if(file.size>2*1024*1024){alert('Escolha uma foto de até 2 MB.');return;}
+    const reader=new FileReader();
+    reader.onload=()=>{p.photo=reader.result;finish()};
+    reader.onerror=()=>alert('Não foi possível carregar a foto.');
+    reader.readAsDataURL(file);
+  }else finish();
+};
+
+$('#addProfile').onclick=()=>{
+  const errEl=$('#newProfileError');
+  errEl.classList.add('hidden');
+  if(!isOwner()){
+    errEl.textContent='Somente o proprietário autorizado pode criar novos perfis.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  const check=validateUserProfileName($('#newProfileName').value);
+  if(!check.ok){
+    errEl.textContent=check.reason;
+    errEl.classList.remove('hidden');
+    return;
+  }
+  const p={id:pfId(),name:check.clean,avatar:$('#newProfileAvatar').value.trim()||'🙂',role:'member',systemManaged:false,createdAt:new Date().toISOString()};
+  profiles.push(p);
+  $('#newProfileName').value='';
+  saveProfiles();
+  renderProfiles();
+};
+
+$('#saveSettings').onclick=()=>{
+  const owner=isOwner();
+  pfSettings={...pfSettings,includeProfilePtml:$('#includeProfilePtml').checked,theme:$('#settingTheme').value,imageFormat:$('#settingImageFormat').value,confirmClear:$('#confirmClear').checked,confirmDelete:$('#confirmDelete').checked,showCreator:$('#showCreator').checked};
+  if(owner){
+    pfSettings.membersCanEdit=$('#membersCanEdit').checked;
+    pfSettings.membersCanDelete=$('#membersCanDelete').checked;
+  }
+  localStorage.setItem(PF_SETTINGS_KEY,JSON.stringify(pfSettings));
+  $('#imageFormat').value=pfSettings.imageFormat;
+  applyTheme();
+  renderSettings();
+  renderGallery();
+  alert('Configurações salvas neste navegador.');
+};
+
+const paint=$('#paintCanvas'),pc=paint.getContext('2d');pc.fillStyle='#fff';pc.fillRect(0,0,64,64);let paintTool='brush',paintColor='#8b5cf6',history=[],paintBrushSize=1;
+const QUICK_PALETTE=['#111827','#ffffff','#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#a16207','#64748b','#fca5a5','#fde047','#86efac','#93c5fd'];
+
+function snapshot(){history.push(paint.toDataURL());if(history.length>30)history.shift()}
+function resizePixelCanvas(canvas,size){size=Math.max(1,Math.min(638,Math.round(size)));if(canvas.width===size&&canvas.height===size)return;const temp=document.createElement('canvas');temp.width=canvas.width;temp.height=canvas.height;temp.getContext('2d').drawImage(canvas,0,0);canvas.width=canvas.height=size;const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#fff';c.fillRect(0,0,size,size);c.drawImage(temp,0,0,size,size);refreshTileRepeatPreview()}
+function pointerDraw(canvas,ctx,toolFn){let down=false;canvas.addEventListener('pointerdown',e=>{down=true;canvas.setPointerCapture(e.pointerId);toolFn(e)});canvas.addEventListener('pointermove',e=>{if(down)toolFn(e)});canvas.addEventListener('pointerup',()=>down=false);canvas.addEventListener('pointercancel',()=>down=false)}
+
+function refreshTileRepeatPreview(){
+  const cells=$$('.tileRepeatCell');
+  if(!cells.length)return;
+  const dataUrl=paint.toDataURL('image/png');
+  cells.forEach(img=>{img.src=dataUrl});
+}
+
+function updateStatusHud(x,y){
+  const hud=$('#paintHud');
+  const st=$('#statusRight');
+  if(hud&&typeof x==='number'){
+    hud.textContent='X: '+x+', Y: '+y+' · '+paint.width+'×'+paint.height+'px';
+  }else if(hud){
+    hud.textContent=paint.width+'×'+paint.height+'px · Pincel '+paintBrushSize+'px';
+  }
+  if(st){
+    st.textContent='Canvas '+paint.width+'×'+paint.height+' · Ferramenta: '+(paintTool==='eraser'?'Borracha':'Pincel');
+  }
+}
+
+function renderSwatches(containerId,onPick){
+  const box=$(containerId);
+  if(!box)return;
+  box.innerHTML='';
+  QUICK_PALETTE.forEach(hex=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='swatchBtn';
+    b.style.background=hex;
+    b.title=hex.toUpperCase();
+    b.onclick=()=>onPick(hex);
+    box.append(b);
+  });
+}
+
+function drawPaint(e){const r=paint.getBoundingClientRect(),x=Math.max(0,Math.min(paint.width-1,Math.floor((e.clientX-r.left)/r.width*paint.width))),y=Math.max(0,Math.min(paint.height-1,Math.floor((e.clientY-r.top)/r.height*paint.height)));pc.fillStyle=paintTool==='eraser'?'#fff':paintColor;const sz=Math.max(1,Math.min(638,paintBrushSize));const topX=x-Math.floor(sz/2);const topY=y-Math.floor(sz/2);pc.fillRect(topX,topY,sz,sz);if(mirrorMode){const mirrorX=(paint.width-1)-x;pc.fillRect(mirrorX-Math.floor(sz/2),topY,sz,sz)}updateStatusHud(x,y);refreshTileRepeatPreview()}
+paint.addEventListener('pointerdown',()=>{snapshot()});
+paint.addEventListener('pointermove',e=>{const r=paint.getBoundingClientRect(),x=Math.max(0,Math.min(paint.width-1,Math.floor((e.clientX-r.left)/r.width*paint.width))),y=Math.max(0,Math.min(paint.height-1,Math.floor((e.clientY-r.top)/r.height*paint.height)));updateStatusHud(x,y)});
+pointerDraw(paint,pc,drawPaint);
+let mirrorMode=false,gridVisible=false;
+$('#mirrorToggle').onclick=()=>{mirrorMode=!mirrorMode;$('#mirrorToggle').classList.toggle('active',mirrorMode);$('#mirrorToggle').textContent=mirrorMode?'⇄ Espelho: on':'⇄ Espelho: off'};
+$('#gridToggle').onclick=()=>{gridVisible=!gridVisible;$('#gridToggle').classList.toggle('active',gridVisible);$('#gridToggle').textContent=gridVisible?'⊞ Grade: on':'⊞ Grade: off';$('#paintGridOverlay')?.classList.toggle('hidden',!gridVisible)};
+function selectPaintTool(t){paintTool=t;$$('.tool').forEach(x=>x.classList.toggle('active',x.dataset.tool===t));updateStatusHud()}
+$$('.tool').forEach(b=>b.onclick=()=>selectPaintTool(b.dataset.tool));
+$('#undo').onclick=()=>{let src=history.pop();if(src){let im=new Image();im.onload=()=>{pc.clearRect(0,0,paint.width,paint.height);pc.fillStyle='#fff';pc.fillRect(0,0,paint.width,paint.height);pc.imageSmoothingEnabled=false;pc.drawImage(im,0,0,paint.width,paint.height);refreshTileRepeatPreview()};im.src=src}};
+$('#clearPaint').onclick=()=>{snapshot();pc.fillStyle='#fff';pc.fillRect(0,0,paint.width,paint.height);refreshTileRepeatPreview()};
+$('#newDrawing').onclick=()=>{if(confirm('Começar um desenho novo? Salve o atual antes se quiser guardá-lo.')){pc.fillStyle='#fff';pc.fillRect(0,0,paint.width,paint.height);history=[];refreshTileRepeatPreview()}};
+async function saveDrawing(){
+  const name=prompt('Nome do desenho:', 'Meu desenho');
+  if(name===null)return;
+  saved.push({type:'drawing',name:name||'Meu desenho',data:paint.toDataURL(),creator:profileSnapshot(),date:new Date().toLocaleString()});
+  try{await persist();alert('Desenho salvo na galeria deste PixelForge!');}
+  catch(err){saved.pop();alert('Não foi possível salvar neste navegador. Verifique o espaço disponível e tente novamente.');}
+}
+$('#saveDrawing').onclick=saveDrawing;$('#paintBrush').onchange=()=>{paintBrushSize=Math.max(1,Math.min(64,+$('#paintBrush').value||1));updateStatusHud()};$('#paintSize').onchange=()=>resizePixelCanvas(paint,Math.max(1,Math.min(638,+$('#paintSize').value||64)));
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function safeFileName(name){
+  return (name||'meu-desenho').trim().replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'-')||'meu-desenho';
+}
+$('#savePtml').onclick=()=>{
+  const project={
+    format:'PTML',
+    formatVersion:1,
+    app:'PixelForge Studio',
+    appVersion:'0.9',
+    type:'drawing',
+    name:$('#projectName').value||'Meu desenho',
+    width:paint.width,
+    height:paint.height,
+    image:paint.toDataURL('image/png'),
+    creator:profileSnapshot(),
+    createdAt:new Date().toISOString()
+  };
+  downloadBlob(new Blob([JSON.stringify(project,null,2)],{type:'application/x-pixelforge'}),safeFileName(project.name)+'.ptml');
+};
+$('#exportPng').onclick=()=>{
+  const format=$('#imageFormat').value;
+  const ext=format==='image/jpeg'?'jpg':format==='image/webp'?'webp':'png';
+  paint.toBlob(blob=>{
+    if(!blob){alert('Não foi possível exportar neste formato. Tente PNG.');return;}
+    downloadBlob(blob,safeFileName($('#projectName').value)+'-sprite.'+ext);
+  },format,0.92);
+};
+function hexRgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function rgbHex(r,g,b){return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
+let hue=260,sat=75,val=95;function hsv(h,s,v){let c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c,a,b,d;if(h<60)[a,b,d]=[c,x,0];else if(h<120)[a,b,d]=[x,c,0];else if(h<180)[a,b,d]=[0,c,x];else if(h<240)[a,b,d]=[0,x,c];else if(h<300)[a,b,d]=[x,0,c];else[a,b,d]=[c,0,x];return rgbHex((a+m)*255,(b+m)*255,(d+m)*255)}
+function updateColor(){paintColor=hsv(hue,sat/100,val/100);$('#hex').value=paintColor;$('#nativeColor').value=paintColor;$('#colorPreview').style.background=paintColor;$('#sv').style.background=`linear-gradient(to top, black, transparent),linear-gradient(to right, white, hsl(${hue},100%,50%))`}
+function drawWheel(){let c=$('#wheel').getContext('2d'),cx=100,cy=100,r=94;c.clearRect(0,0,200,200);for(let a=0;a<360;a++){c.beginPath();c.strokeStyle=`hsl(${a},100%,50%)`;c.lineWidth=13;c.arc(cx,cy,r,(a-1)*Math.PI/180,(a+1)*Math.PI/180);c.stroke()}let ang=hue*Math.PI/180;c.beginPath();c.arc(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r,7,0,Math.PI*2);c.strokeStyle='white';c.lineWidth=3;c.stroke()}
+function wheelPick(e){let r=$('#wheel').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*200-100,y=(e.clientY-r.top)/r.height*200-100;hue=(Math.atan2(y,x)*180/Math.PI+360)%360;drawWheel();updateColor()}
+function svPick(e){let r=$('#sv').getBoundingClientRect();sat=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));val=100-Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));updateColor()}
+pointerDraw($('#wheel'),$('#wheel').getContext('2d'),wheelPick);pointerDraw($('#sv'),$('#sv').getContext('2d'),svPick);
+
+let animHue=260,animSat=75,animVal=95;
+function updateAnimColor(){
+  const color=hsv(animHue,animSat/100,animVal/100);
+  $('#animColor').value=color;$('#animHex').value=color;
+  $('#animColorPreview').style.background=color;
+  $('#animSv').style.background=`linear-gradient(to top, black, transparent),linear-gradient(to right, white, hsl(${animHue},100%,50%))`;
+}
+function drawAnimWheel(){
+  const c=$('#animWheel').getContext('2d'),cx=100,cy=100,r=94;
+  c.clearRect(0,0,200,200);
+  for(let a=0;a<360;a++){c.beginPath();c.strokeStyle=`hsl(${a},100%,50%)`;c.lineWidth=13;c.arc(cx,cy,r,(a-1)*Math.PI/180,(a+1)*Math.PI/180);c.stroke()}
+  const ang=animHue*Math.PI/180;c.beginPath();c.arc(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r,7,0,Math.PI*2);c.strokeStyle='white';c.lineWidth=3;c.stroke();
+}
+function pickAnimHue(e){
+  const r=$('#animWheel').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*200-100,y=(e.clientY-r.top)/r.height*200-100;
+  animHue=(Math.atan2(y,x)*180/Math.PI+360)%360;drawAnimWheel();updateAnimColor();
+}
+function pickAnimSV(e){
+  const r=$('#animSv').getBoundingClientRect();
+  animSat=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));
+  animVal=100-Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100));updateAnimColor();
+}
+function setAnimHex(value){
+  if(!/^#[0-9a-f]{6}$/i.test(value))return;
+  const [r,g,b]=hexRgb(value),rr=r/255,gg=g/255,bb=b/255,mx=Math.max(rr,gg,bb),mn=Math.min(rr,gg,bb),d=mx-mn;
+  animVal=mx*100;animSat=mx?d/mx*100:0;
+  if(d){if(mx===rr)animHue=60*(((gg-bb)/d)%6);else if(mx===gg)animHue=60*((bb-rr)/d+2);else animHue=60*((rr-gg)/d+4)}
+  animHue=(animHue+360)%360;drawAnimWheel();updateAnimColor();
+}
+pointerDraw($('#animWheel'),$('#animWheel').getContext('2d'),pickAnimHue);
+pointerDraw($('#animSv'),$('#animSv').getContext('2d'),pickAnimSV);
+$('#animHex').onchange=()=>setAnimHex($('#animHex').value);
+$('#animColor').oninput=()=>setAnimHex($('#animColor').value);
+drawAnimWheel();updateAnimColor();
+
+$('#hex').onchange=()=>{let h=$('#hex').value;if(/^#[0-9a-f]{6}$/i.test(h)){let [r,g,b]=hexRgb(h),mx=Math.max(r,g,b)/255,mn=Math.min(r,g,b)/255,d=mx-mn;val=mx*100;sat=mx?d/mx*100:0;if(d){if(mx===r/255)hue=60*(((g-b)/255/d)%6);else if(mx===g/255)hue=60*((b-r)/255/d+2);else hue=60*((r-g)/255/d+4)}hue=(hue+360)%360;drawWheel();updateColor()}};
+$('#nativeColor').oninput=()=>{let h=$('#nativeColor').value;$('#hex').value=h;let [r,g,b]=hexRgb(h),mx=Math.max(r,g,b)/255,mn=Math.min(r,g,b)/255,d=mx-mn;val=mx*100;sat=mx?d/mx*100:0;if(d){if(mx===r/255)hue=60*(((g-b)/255/d)%6);else if(mx===g/255)hue=60*((b-r)/255/d+2);else hue=60*((r-g)/255/d+4)}hue=(hue+360)%360;paintColor=h;$('#colorPreview').style.background=h;drawWheel();updateColor()};drawWheel();updateColor();
+renderSwatches('#paintSwatches',hex=>{$('#hex').value=hex;$('#hex').onchange();selectPaintTool('brush')});
+renderSwatches('#animSwatches',hex=>{setAnimHex(hex);animTool='brush';$$('.animTool').forEach(x=>x.classList.toggle('active',x.dataset.tool==='brush'))});
+
+/* Atalhos de teclado no Paint (ignorados quando o usuário está digitando em campos de texto) */
+document.addEventListener('keydown',e=>{
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  if(!$('#welcomeOverlay')?.classList.contains('hidden'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+    if(!$('#paint').classList.contains('hidden')){e.preventDefault();$('#undo').click();}
+  }else if(e.key.toLowerCase()==='b'){
+    if(!$('#paint').classList.contains('hidden'))selectPaintTool('brush');
+  }else if(e.key.toLowerCase()==='e'){
+    if(!$('#paint').classList.contains('hidden'))selectPaintTool('eraser');
+  }
+});
+
+let frames=[blankFrame()],active=0,animTool='brush',onion=false,playing=false,playTimer=null,animBrushSize=1;
+function blankFrame(){let c=document.createElement('canvas');c.width=c.height=64;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);return c.toDataURL()}
+function loadFrame(){let im=new Image();im.onload=()=>{let c=$('#animCanvas').getContext('2d');c.clearRect(0,0,64,64);c.drawImage(im,0,0,64,64);if(onion&&active>0){let prev=new Image();prev.onload=()=>{c.globalAlpha=.2;c.drawImage(prev,0,0,64,64);c.globalAlpha=1};prev.src=frames[active-1]}};im.src=frames[active];renderFrames()}
+function captureFrame(){frames[active]=$('#animCanvas').toDataURL();renderFrames()}
+const ac=$('#animCanvas'),ax=ac.getContext('2d');function drawAnim(e){const r=ac.getBoundingClientRect(),x=Math.max(0,Math.min(ac.width-1,Math.floor((e.clientX-r.left)/r.width*ac.width))),y=Math.max(0,Math.min(ac.height-1,Math.floor((e.clientY-r.top)/r.height*ac.height)));ax.fillStyle=animTool==='eraser'?'#fff':$('#animColor').value;const sz=Math.max(1,Math.min(638,animBrushSize));ax.fillRect(x-Math.floor(sz/2),y-Math.floor(sz/2),sz,sz);frames[active]=ac.toDataURL();renderFrames()}
+pointerDraw(ac,ax,drawAnim);$$('.animTool').forEach(b=>b.onclick=()=>{animTool=b.dataset.tool;$$('.animTool').forEach(x=>x.classList.toggle('active',x===b))});
+function renderFrames(){$('#frames').innerHTML='';frames.forEach((src,i)=>{let b=document.createElement('button');b.className='frame'+(i===active?' selected':'');let im=document.createElement('img');im.src=src;let t=document.createElement('span');t.textContent='#'+(i+1);b.append(im,t);b.onclick=()=>{captureFrame();active=i;loadFrame()};$('#frames').append(b)});const hud=$('#animHud');if(hud)hud.textContent='Quadro '+(active+1)+'/'+frames.length+' · '+($('#fps').value||6)+' FPS';$('#animHint').textContent=frames.length===1?'Desenhe no quadro 1 e clique em “＋ Quadro” para criar o próximo movimento.':'Edite cada quadro. Use “Reproduzir” para ver sua animação.'}
+$('#addFrame').onclick=()=>{captureFrame();frames.push(blankFrame());active=frames.length-1;loadFrame()};
+$('#duplicateFrame').onclick=()=>{captureFrame();frames.splice(active+1,0,frames[active]);active++;loadFrame()};
+$('#deleteFrame').onclick=()=>{if(frames.length===1){ax.fillStyle='#fff';ax.fillRect(0,0,64,64);frames[0]=ac.toDataURL()}else{frames.splice(active,1);active=Math.max(0,active-1)}loadFrame()};
+$('#copyPrevious').onclick=()=>{if(active===0){alert('Este já é o primeiro quadro.');return}frames[active]=frames[active-1];loadFrame()};
+$('#animBrush').onchange=()=>animBrushSize=Math.max(1,Math.min(64,+$('#animBrush').value||1));
+$('#animSize').onchange=()=>{const n=Math.max(1,Math.min(638,+$('#animSize').value||64));const im=new Image();im.onload=()=>{const t=document.createElement('canvas');t.width=t.height=n;const c=t.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#fff';c.fillRect(0,0,n,n);c.drawImage(im,0,0,n,n);ac.width=ac.height=n;ax.drawImage(t,0,0);frames[active]=ac.toDataURL();loadFrame()};im.src=frames[active]};
+$('#animImageFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{ax.clearRect(0,0,ac.width,ac.height);ax.fillStyle='#fff';ax.fillRect(0,0,ac.width,ac.height);ax.imageSmoothingEnabled=false;ax.drawImage(im,0,0,ac.width,ac.height);frames[active]=ac.toDataURL();loadFrame();URL.revokeObjectURL(url)};im.src=url;e.target.value=''};
+
+$('#onion').onclick=()=>{onion=!onion;$('#onion').textContent='◉ Onion skin: '+(onion?'ligado':'desligado');loadFrame()};
+function stop(){playing=false;clearInterval(playTimer);$('#playAnim').textContent='▶ Reproduzir'}
+$('#stopAnim').onclick=stop;$('#playAnim').onclick=()=>{captureFrame();if(playing){stop();return}playing=true;$('#playAnim').textContent='■ Reproduzindo';let i=active;playTimer=setInterval(()=>{let im=new Image();im.onload=()=>{ax.clearRect(0,0,64,64);ax.drawImage(im,0,0,64,64);$('#animPreview').getContext('2d').drawImage(im,0,0,64,64)};im.src=frames[i];i=(i+1)%frames.length},1000/Math.max(1,Math.min(24,+$('#fps').value||6)))};
+$('#saveAnim').onclick=async()=>{captureFrame();let name=$('#animName').value||'Minha animação';saved.push({type:'animation',name,frames:[...frames],creator:profileSnapshot(),date:new Date().toLocaleString()});try{await persist();alert('Animação salva na galeria deste PixelForge!')}catch(err){saved.pop();alert('Não foi possível salvar neste navegador. Verifique o espaço disponível e tente novamente.')}};
+const saveAnimPtml=document.createElement('button');saveAnimPtml.textContent='Salvar .ptml';saveAnimPtml.style.width='100%';saveAnimPtml.onclick=()=>{captureFrame();downloadBlob(new Blob([JSON.stringify({format:'PTML',formatVersion:1,app:'PixelForge Studio',type:'animation',name:$('#animName').value||'Minha animação',frames,creator:profileSnapshot(),createdAt:new Date().toISOString()},null,2)],{type:'application/x-pixelforge'}),safeFileName($('#animName').value||'minha-animacao')+'.ptml')};$('#saveAnim').parentElement.appendChild(saveAnimPtml);
+loadFrame();
+
+const PF_DB_NAME='PixelForgeStudioGallery';
+const PF_DB_STORE='gallery';
+function openGalleryDB(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponível'));return;}
+    const req=indexedDB.open(PF_DB_NAME,1);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(PF_DB_STORE))db.createObjectStore(PF_DB_STORE,{keyPath:'key'});};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error('Falha ao abrir armazenamento'));
+  });
+}
+async function readGalleryDB(){
+  const db=await openGalleryDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(PF_DB_STORE,'readonly');
+    const req=tx.objectStore(PF_DB_STORE).get('projects');
+    req.onsuccess=()=>{db.close();resolve(req.result?.items||null)};
+    req.onerror=()=>{db.close();reject(req.error||new Error('Falha ao ler galeria'))};
+  });
+}
+async function writeGalleryDB(items){
+  const db=await openGalleryDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(PF_DB_STORE,'readwrite');
+    tx.objectStore(PF_DB_STORE).put({key:'projects',items});
+    tx.oncomplete=()=>{db.close();resolve(true)};
+    tx.onerror=()=>{const err=tx.error;db.close();reject(err||new Error('Falha ao gravar galeria'))};
+    tx.onabort=()=>{const err=tx.error;db.close();reject(err||new Error('Gravação cancelada'))};
+  });
+}
+async function persist(){
+  let indexedSaved=false;
+  try{await writeGalleryDB(saved);indexedSaved=true;}catch(e){}
+  try{localStorage.setItem(STORE,JSON.stringify(saved));}catch(e){}
+  if(!indexedSaved){
+    try{const check=JSON.parse(localStorage.getItem(STORE)||'null');if(!Array.isArray(check))throw new Error('Armazenamento local indisponível');}
+    catch(e){throw new Error('O navegador bloqueou o armazenamento local. Abra o HTML no Chrome ou Edge e permita dados do site.');}
+  }
+  return true;
+}
+async function initGalleryStorage(){
+  try{
+    const fromDB=await readGalleryDB();
+    if(Array.isArray(fromDB)){saved=fromDB;}
+    else{
+      try{const old=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(old))saved=old;}catch(e){}
+      try{await writeGalleryDB(saved);}catch(e){}
+    }
+  }catch(e){
+    try{const old=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(old))saved=old;}catch(err){}
+  }
+  if($('#projects')&&!$('#projects').classList.contains('hidden'))renderGallery();
+}
+function renderGallery(){
+  const g=$('#projectGallery');
+  g.innerHTML='';
+  const visibleItems=saved.filter(item=>galleryFilter==='all'||item.type===galleryFilter);
+  if(!visibleItems.length){
+    const empty=document.createElement('div');
+    empty.className='empty';
+    empty.style.gridColumn='1/-1';
+    const icon=document.createElement('div');
+    icon.style.fontSize='35px';
+    icon.textContent='🖼️';
+    const title=document.createElement('h3');
+    title.textContent=saved.length?'Nenhum item nesta categoria':'Você ainda não salvou nenhum desenho';
+    const desc=document.createElement('p');
+    desc.className='muted';
+    desc.textContent=saved.length?'Troque o filtro acima para ver os demais projetos salvos.':'Crie seu primeiro desenho no Paint e aperte “Salvar na galeria”. Ele vai aparecer aqui.';
+    const create=document.createElement('button');
+    create.className='primary';
+    create.textContent='＋ Fazer um desenho';
+    create.addEventListener('click',()=>go('paint'));
+    empty.append(icon,title,desc,create);
+    g.append(empty);
+    return;
+  }
+  visibleItems.forEach(p=>{
+    const i=saved.indexOf(p);
+    const d=document.createElement('div');
+    d.className='projectCard';
+    const img=document.createElement('img');
+    img.className='thumb';
+    img.src=p.type==='drawing'?p.data:(p.type==='animation'?(p.frames?.[0]||''):(p.preview||''));
+    const title=document.createElement('b');
+    title.textContent=p.name;
+    const meta=document.createElement('p');
+    meta.className='muted small';
+    meta.style.margin='0';
+    meta.textContent=(p.type==='animation'?'Animação':'Desenho')+(pfSettings.showCreator!==false?' · Criado por: '+(p.creator?.name||'Perfil local'):'')+' · '+(p.date||'');
+    const btns=document.createElement('div');
+    btns.className='cardBtns';
+    const open=document.createElement('button');
+    open.textContent='Abrir';
+    open.disabled=!canEditProjects();
+    open.title=open.disabled?'O proprietário não permitiu que este perfil edite projetos.':'';
+    open.addEventListener('click',()=>{
+      if(p.type==='drawing'){
+        go('paint');
+        const im=new Image();
+        im.onload=()=>{pc.clearRect(0,0,paint.width,paint.height);pc.drawImage(im,0,0,paint.width,paint.height);refreshTileRepeatPreview()};
+        im.src=p.data;
+      }else if(p.type==='animation'){
+        go('animation');
+        frames=[...(p.frames||[])];
+        if(!frames.length)frames=[blankFrame()];
+        active=0;
+        $('#animName').value=p.name;
+        loadFrame();
+      }
+    });
+    const del=document.createElement('button');
+    del.textContent='Excluir';
+    del.disabled=!canDeleteProjects();
+    del.title=del.disabled?'O proprietário não permitiu que este perfil exclua projetos.':'';
+    del.addEventListener('click',()=>{
+      if(pfSettings.confirmDelete===false||confirm('Excluir este projeto salvo?')){
+        const removed=saved.splice(i,1)[0];
+        persist().then(()=>renderGallery()).catch(()=>{saved.splice(i,0,removed);alert('Não foi possível atualizar a galeria.');renderGallery();});
+      }
+    });
+    btns.append(open,del);
+    d.append(img,title,meta,btns);
+    g.append(d);
+  });
+}
+$('#saveBtn').onclick=()=>{let payload={format:'PTML',formatVersion:1,app:'PixelForge Studio',version:'0.9',type:'project',projectName:$('#projectName').value,paint:paint.toDataURL(),paintWidth:paint.width,paintHeight:paint.height,frames,animationName:$('#animName').value,creator:profileSnapshot()};downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:'application/x-pixelforge'}),safeFileName($('#projectName').value||'pixelforge-project')+'.ptml')};
+$('#exportAll').onclick=$('#saveBtn').onclick;
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.name)$('#projectName').value=d.name;
+    if(d.projectName)$('#projectName').value=d.projectName;
+    if(d.type==='project'){
+      if(d.paint){const im=new Image();im.onload=()=>{resizePixelCanvas(paint,Math.max(1,Math.min(638,d.paintWidth||64)));pc.clearRect(0,0,paint.width,paint.height);pc.drawImage(im,0,0,paint.width,paint.height);refreshTileRepeatPreview()};im.src=d.paint}
+      if(Array.isArray(d.frames)){frames=[...d.frames];active=0;$('#animName').value=d.animationName||'Minha animação';loadFrame()}
+    }else if(d.type==='animation'&&Array.isArray(d.frames)){
+      frames=[...d.frames];active=0;$('#animName').value=d.name||'Minha animação';go('animation');loadFrame();
+    }else{
+      const imageData=d.image||d.paint;
+      if(imageData){
+        const im=new Image();
+        im.onload=()=>{resizePixelCanvas(paint,Math.max(1,Math.min(638,d.width||64)));pc.clearRect(0,0,paint.width,paint.height);pc.drawImage(im,0,0,paint.width,paint.height);refreshTileRepeatPreview();go('paint')};
+        im.onerror=()=>alert('Não foi possível abrir a imagem deste projeto.');
+        im.src=imageData;
+      }
+    }
+    alert('Projeto aberto no PixelForge!');
+  }catch(err){alert('Arquivo .ptml ou .json inválido.')}
+  e.target.value='';
+};
+
+(async function boot(){
+  if(!pfSettings.languageManuallySet||!pfSettings.language){
+    const detected=detectBrowserLanguage();
+    pfSettings.language=detected.code;
+    pfSettings.customLanguage=detected.custom;
+    try{localStorage.setItem(PF_SETTINGS_KEY,JSON.stringify(pfSettings));}catch(e){}
+  }
+  applyTheme();
+  applyFocusMode();
+  applyLanguage();
+  syncLanguageControls();
+  $('#imageFormat').value=pfSettings.imageFormat||'image/png';
+  updateStatusHud();
+  refreshTileRepeatPreview();
+  await initGalleryStorage();
+  if(ensureSystemIntegrity()){
+    renderProfiles();
+    renderSettings();
+    renderGallery();
+  }
+})();
+</script></body></html>
